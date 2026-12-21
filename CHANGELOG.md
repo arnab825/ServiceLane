@@ -127,3 +127,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   - `PROJECT_STATUS.md`
   - `CHANGELOG.md`
   - `DEVELOPMENT_GUIDELINES.md`
+
+## [2026-12-21] — Phase 1: Authentication & Platform Foundation
+- Standardized on **Neon Auth** (`@neon/auth/next` + `NEON_AUTH_JWKS_URL` EdDSA JWT verification) with **Neon Postgres** and **Cloudinary**.
+- Connected `/admin` Overview to `GET /api/v1/admin/overview` via `AdminOverviewClient`.
+- Verified `prisma validate`, `nest build`, `npm test` (7/7), `tsc --noEmit`, `eslint` (0 errors), and `next build` (50/50 routes).
