@@ -1,0 +1,19 @@
+{
+  "name": "servicelane",
+  "private": true,
+  "scripts": {
+    "dev": "concurrently -n frontend,backend -c cyan,magenta \"npm --prefix frontend run dev\" \"npm --prefix backend run start:dev\"",
+    "dev:frontend": "npm --prefix frontend run dev",
+    "dev:backend": "npm --prefix backend run start:dev",
+    "build": "npm --prefix frontend run build && npm --prefix backend run build",
+    "start": "concurrently -n frontend,backend -c cyan,magenta \"npm --prefix frontend run start\" \"npm --prefix backend run start:prod\""
+  },
+  "dependencies": {
+    "@neon/config": "^1.18.1",
+    "@neon/env": "^2.1.30",
+    "@neon/realtime": "^0.2.3"
+  },
+  "devDependencies": {
+    "concurrently": "^10.1.0"
+  }
+}

@@ -1,0 +1,154 @@
+@import 'tailwindcss';
+
+@custom-variant dark (&:is(.dark *));
+
+/* ============================================
+   ServiceLane Design Tokens
+   Light: "Showroom Paper" | Dark: "Night Bay"
+   ============================================ */
+
+:root {
+  /* Neutrals — First-class warm light theme */
+  --background: #f5f4f0;
+  --surface: #ffffff;
+  --surface-elevated: #ffffff;
+  --surface-muted: #ecebe6;
+  --border: #e4e5e7;
+  --border-strong: #cdd0d5;
+  --foreground: #171a20;
+  --foreground-secondary: #626873;
+  --foreground-muted: #6f7580;
+
+  /* Default Accent: Precision Cobalt */
+  --accent: #1d5eff;
+  --accent-hover: #1648cc;
+  --accent-subtle: #eaf0ff;
+  --accent-foreground: #ffffff;
+
+  /* Fixed Semantic Status Colors (never overridden by accent picker) */
+  --status-pass-fg: #157347;
+  --status-pass-bg: #e8f6ee;
+  --status-attention-fg: #b45309;
+  --status-attention-bg: #fef3e2;
+  --status-urgent-fg: #b42318;
+  --status-urgent-bg: #feeceb;
+  --status-info-fg: #1d4ed8;
+  --status-info-bg: #eaf1ff;
+
+  /* Elevation */
+  --shadow-card: 0 1px 2px rgba(15, 20, 28, 0.04), 0 10px 28px -14px rgba(15, 20, 28, 0.09);
+  --shadow-float: 0 16px 40px -12px rgba(15, 20, 28, 0.16);
+}
+
+.dark {
+  /* Neutrals — Balanced deep charcoal (not near-black) */
+  --background: #171a20;
+  --surface: #252a32;
+  --surface-elevated: #2c323b;
+  --surface-muted: #1f242b;
+  --border: #3b424c;
+  --border-strong: #4e5764;
+  --foreground: #f7f7f7;
+  --foreground-secondary: #cbd0d8;
+  --foreground-muted: #98a1ae;
+
+  /* Default Accent: Precision Cobalt (Dark tuned) */
+  --accent: #4c82ff;
+  --accent-hover: #6996ff;
+  --accent-subtle: #122042;
+  --accent-foreground: #0b0e13;
+
+  /* Fixed Semantic Status Colors */
+  --status-pass-fg: #4ade80;
+  --status-pass-bg: #0f2a1d;
+  --status-attention-fg: #fbbf24;
+  --status-attention-bg: #2d210b;
+  --status-urgent-fg: #f87171;
+  --status-urgent-bg: #2e1211;
+  --status-info-fg: #60a5fa;
+  --status-info-bg: #10203b;
+
+  /* Elevation */
+  --shadow-card: none;
+  --shadow-float: 0 16px 40px rgba(0, 0, 0, 0.45);
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-surface: var(--surface);
+  --color-surface-elevated: var(--surface-elevated);
+  --color-surface-muted: var(--surface-muted);
+  --color-border: var(--border);
+  --color-border-strong: var(--border-strong);
+  --color-foreground: var(--foreground);
+  --color-foreground-secondary: var(--foreground-secondary);
+  --color-foreground-muted: var(--foreground-muted);
+
+  --color-accent: var(--accent);
+  --color-accent-hover: var(--accent-hover);
+  --color-accent-subtle: var(--accent-subtle);
+  --color-accent-foreground: var(--accent-foreground);
+
+  --color-status-pass-fg: var(--status-pass-fg);
+  --color-status-pass-bg: var(--status-pass-bg);
+  --color-status-attention-fg: var(--status-attention-fg);
+  --color-status-attention-bg: var(--status-attention-bg);
+  --color-status-urgent-fg: var(--status-urgent-fg);
+  --color-status-urgent-bg: var(--status-urgent-bg);
+  --color-status-info-fg: var(--status-info-fg);
+  --color-status-info-bg: var(--status-info-bg);
+
+  --font-display: var(--font-plus-jakarta-sans), system-ui, -apple-system, sans-serif;
+  --font-sans: var(--font-inter), system-ui, -apple-system, sans-serif;
+  --font-mono: var(--font-jetbrains-mono), ui-monospace, SFMono-Regular, monospace;
+}
+
+@layer base {
+  * {
+    border-color: var(--border);
+  }
+
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    background-color: var(--background);
+    color: var(--foreground);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-display);
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Controlled hero atmospheric depth gradient — adapts to light & dark themes */
+.hero-ambient {
+  background:
+    radial-gradient(
+      60% 50% at 72% 35%,
+      color-mix(in srgb, var(--accent) 10%, transparent),
+      transparent 75%
+    ),
+    linear-gradient(180deg, var(--surface) 0%, var(--background) 100%);
+}
+
+.dark .hero-ambient {
+  background:
+    radial-gradient(
+      60% 50% at 72% 35%,
+      color-mix(in srgb, var(--accent) 14%, transparent),
+      transparent 75%
+    ),
+    linear-gradient(180deg, #171a20 0%, #1d222a 100%);
+}
