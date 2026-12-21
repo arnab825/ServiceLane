@@ -39,7 +39,6 @@ export function PublicHeader() {
 
   React.useEffect(() => {
     setMobileOpen(false);
-    setAccountMenuOpen(false);
   }, [pathname, setMobileOpen]);
 
   React.useEffect(() => {

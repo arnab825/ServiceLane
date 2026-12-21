@@ -55,10 +55,6 @@ export function ProfileClient() {
   });
 
   React.useEffect(() => {
-    if (!authClient) {
-      setAccountNote('NEXT_PUBLIC_NEON_AUTH_URL is not loaded. Restart the Next.js dev server.');
-      return;
-    }
     let active = true;
     authClient
       .getSession()

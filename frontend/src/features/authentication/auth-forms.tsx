@@ -2,6 +2,7 @@
 
 import * as React from 'react';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { useForm } from 'react-hook-form';
 import { Eye, EyeOff, Info, Lock, LogIn, Mail, User, UserPlus } from 'lucide-react';
 import {
@@ -51,6 +52,7 @@ function AuthDivider() {
 }
 
 export function LoginForm({ onSwitchMode }: { onSwitchMode?: () => void } = {}) {
+  const router = useRouter();
   const [errors, setErrors] = React.useState<Record<string, string>>({});
   const [showPassword, setShowPassword] = React.useState(false);
   const [isSubmitting, setIsSubmitting] = React.useState(false);
@@ -87,7 +89,7 @@ export function LoginForm({ onSwitchMode }: { onSwitchMode?: () => void } = {}) 
         setStatusNote(error.message ?? 'Unable to sign in. Please check your credentials.');
         return;
       }
-      window.location.href = '/garage';
+      router.push('/garage');
     } catch (err) {
       setStatusNote(err instanceof Error ? err.message : 'Unable to reach Neon Auth.');
     } finally {
@@ -212,6 +214,7 @@ export function LoginForm({ onSwitchMode }: { onSwitchMode?: () => void } = {}) 
 }
 
 export function RegisterForm({ onSwitchMode }: { onSwitchMode?: () => void } = {}) {
+  const router = useRouter();
   const [errors, setErrors] = React.useState<Record<string, string>>({});
   const [accountType, setAccountType] = React.useState<RegisterInput['accountType']>('CUSTOMER');
   const [showPassword, setShowPassword] = React.useState(false);
@@ -255,7 +258,7 @@ export function RegisterForm({ onSwitchMode }: { onSwitchMode?: () => void } = {
       } else {
         window.localStorage.removeItem('servicelane_intended_role');
       }
-      window.location.href = accountType === 'WORKSHOP_OWNER' ? '/workshop' : '/garage';
+      router.push(accountType === 'WORKSHOP_OWNER' ? '/workshop' : '/garage');
     } catch (err) {
       setStatusNote(err instanceof Error ? err.message : 'Unable to reach Neon Auth.');
     } finally {

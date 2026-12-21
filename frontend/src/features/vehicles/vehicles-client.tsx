@@ -98,7 +98,6 @@ export function VehiclesClient() {
       }
       setVehicles((prev) => [finalVehicle, ...prev]);
       setPhotoDataUrl(null);
-      if (photoInputRef.current) photoInputRef.current.value = '';
       setIsLive(true);
       reset();
       setShowForm(false);
