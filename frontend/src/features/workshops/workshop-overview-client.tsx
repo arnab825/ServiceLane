@@ -13,6 +13,7 @@ type WorkshopPreviewRole = 'WORKSHOP_OWNER' | 'SERVICE_ADVISOR' | 'TECHNICIAN';
 
 export function WorkshopOverviewClient() {
   const [role, setRole] = React.useState<WorkshopPreviewRole>('WORKSHOP_OWNER');
+  const [liveJobCount, setLiveJobCount] = React.useState<number | null>(null);
 
   React.useEffect(() => {
     const intended = window.localStorage.getItem('servicelane_intended_role');
@@ -21,6 +22,12 @@ export function WorkshopOverviewClient() {
         .then(() => window.localStorage.removeItem('servicelane_intended_role'))
         .catch(() => {});
     }
+    garageFetch<unknown[] | { data: unknown[] }>('/workshop/job-cards')
+      .then((res) => {
+        const list = Array.isArray(res) ? res : Array.isArray(res?.data) ? res.data : [];
+        setLiveJobCount(list.length);
+      })
+      .catch(() => {});
   }, []);
 
   return (
@@ -68,7 +75,11 @@ export function WorkshopOverviewClient() {
           <CardHeader className="pb-2">
             <CardDescription>Active Job Cards</CardDescription>
             <CardTitle className="font-mono text-2xl tabular-nums">
-              {role === 'TECHNICIAN' ? '2 assigned' : '6 active'}
+              {liveJobCount !== null
+                ? `${liveJobCount} active`
+                : role === 'TECHNICIAN'
+                  ? '2 assigned'
+                  : '6 active'}
             </CardTitle>
           </CardHeader>
           <CardContent className="text-xs text-foreground-muted">

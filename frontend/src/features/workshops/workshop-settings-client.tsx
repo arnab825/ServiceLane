@@ -6,6 +6,7 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
+import { garageFetch } from '@/lib/garage-api';
 
 export function WorkshopSettingsClient() {
   const [name, setName] = React.useState('');
@@ -13,11 +14,43 @@ export function WorkshopSettingsClient() {
   const [city, setCity] = React.useState('');
   const [taxNumber, setTaxNumber] = React.useState('');
   const [saved, setSaved] = React.useState(false);
+  const [error, setError] = React.useState<string | null>(null);
 
-  function handleSave(e: React.FormEvent) {
+  React.useEffect(() => {
+    let active = true;
+    garageFetch<{
+      data?: { name?: string; phone?: string | null; taxNumber?: string | null };
+      name?: string;
+      phone?: string | null;
+      taxNumber?: string | null;
+    }>('/workshop/settings')
+      .then((res) => {
+        if (!active) return;
+        const s = res?.data ?? res;
+        if (s?.name) setName(s.name);
+        if (s?.phone) setPhone(s.phone);
+        if (s?.taxNumber) setTaxNumber(s.taxNumber);
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  async function handleSave(e: React.FormEvent) {
     e.preventDefault();
-    setSaved(true);
-    window.setTimeout(() => setSaved(false), 3000);
+    setError(null);
+    setSaved(false);
+    try {
+      await garageFetch('/workshop/settings', {
+        method: 'PATCH',
+        body: JSON.stringify({ name, phone, taxNumber }),
+      });
+      setSaved(true);
+      window.setTimeout(() => setSaved(false), 3000);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Unable to save workshop settings.');
+    }
   }
 
   return (
@@ -90,6 +123,12 @@ export function WorkshopSettingsClient() {
                   />
                 </div>
               </div>
+
+              {error && (
+                <p className="rounded-lg bg-status-urgent-bg px-3 py-2 text-xs font-medium text-status-urgent-fg">
+                  {error}
+                </p>
+              )}
 
               {saved && (
                 <p className="inline-flex items-center gap-1.5 text-xs font-medium text-status-pass-fg">

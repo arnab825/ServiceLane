@@ -18,6 +18,18 @@ interface RepairRow {
   service?: { name?: string };
 }
 
+const REPAIR_STAGES = [
+  'CONFIRMED',
+  'CHECKED_IN',
+  'INSPECTING',
+  'ESTIMATE_PENDING',
+  'APPROVED',
+  'IN_PROGRESS',
+  'QUALITY_CHECK',
+  'READY_FOR_PICKUP',
+  'DELIVERED',
+] as const;
+
 export function RepairsClient() {
   const [rows, setRows] = React.useState<RepairRow[]>([]);
   const [loading, setLoading] = React.useState(true);
@@ -115,10 +127,32 @@ export function RepairsClient() {
                 </div>
                 <Badge variant="accent">{row.status}</Badge>
               </CardHeader>
-              <CardContent className="text-xs text-foreground-secondary">
-                {row.vehicle
-                  ? `${row.vehicle.make ?? ''} ${row.vehicle.model ?? ''} · ${row.vehicle.registrationNumber ?? ''}`
-                  : 'Vehicle details pending'}
+              <CardContent className="space-y-3 text-xs text-foreground-secondary">
+                <p>
+                  {row.vehicle
+                    ? `${row.vehicle.make ?? ''} ${row.vehicle.model ?? ''} · ${row.vehicle.registrationNumber ?? ''}`
+                    : 'Vehicle details pending'}
+                </p>
+                <div className="flex flex-wrap gap-1">
+                  {REPAIR_STAGES.map((stage, idx) => {
+                    const currentIdx = REPAIR_STAGES.indexOf(
+                      row.status as (typeof REPAIR_STAGES)[number],
+                    );
+                    const done = currentIdx >= idx;
+                    return (
+                      <span
+                        key={stage}
+                        className={
+                          done
+                            ? 'rounded bg-accent-subtle px-1.5 py-0.5 text-[10px] font-semibold text-accent'
+                            : 'rounded bg-surface-muted px-1.5 py-0.5 text-[10px] text-foreground-muted'
+                        }
+                      >
+                        {stage.replace(/_/g, ' ')}
+                      </span>
+                    );
+                  })}
+                </div>
               </CardContent>
             </Card>
           ))}
