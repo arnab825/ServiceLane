@@ -39,7 +39,7 @@ export function ProfileClient() {
     {
       id: 'n-2',
       title: 'Booking flow preview ready',
-      body: 'Live notifications sync from GET /api/v1/me/notifications once backend .env is connected.',
+      body: 'Live notifications sync from GET /api/v1/notifications once signed in.',
       read: true,
     },
   ]);
@@ -100,6 +100,27 @@ export function ProfileClient() {
               address: p?.customerProfile?.address ?? '',
               notificationsEnabled: p?.customerProfile?.notificationsEnabled ?? true,
             });
+          })
+          .catch(() => {});
+
+        garageFetch<{
+          data?: Array<{ id: string; title: string; body: string; readAt: string | null }>;
+        } | Array<{ id: string; title: string; body: string; readAt: string | null }>>(
+          '/notifications?limit=20',
+        )
+          .then((notifRes) => {
+            if (!active) return;
+            const rows = Array.isArray(notifRes) ? notifRes : notifRes?.data ?? [];
+            if (rows.length > 0) {
+              setNotifications(
+                rows.map((n) => ({
+                  id: n.id,
+                  title: n.title,
+                  body: n.body,
+                  read: Boolean(n.readAt),
+                })),
+              );
+            }
           })
           .catch(() => {});
       })
@@ -181,6 +202,26 @@ export function ProfileClient() {
       setAvatarNote('Profile picture removed from Cloudinary and Neon Postgres.');
     } catch (err) {
       setAvatarNote(err instanceof Error ? err.message : 'Unable to remove avatar.');
+    }
+  }
+
+  async function handleMarkNotificationRead(id: string) {
+    setNotifications((prev) => prev.map((n) => (n.id === id ? { ...n, read: true } : n)));
+    if (!isLiveSession) return;
+    try {
+      await garageFetch(`/notifications/${id}/read`, { method: 'PATCH' });
+    } catch {
+      // Keep UI responsive; server sync retries on next load.
+    }
+  }
+
+  async function handleMarkAllRead() {
+    setNotifications((prev) => prev.map((n) => ({ ...n, read: true })));
+    if (!isLiveSession) return;
+    try {
+      await garageFetch('/notifications/read-all', { method: 'PATCH' });
+    } catch {
+      // Keep UI responsive; server sync retries on next load.
     }
   }
 
@@ -362,9 +403,20 @@ export function ProfileClient() {
               </CardTitle>
               <CardDescription>Customer alert centre</CardDescription>
             </div>
-            <Badge variant="accent">
-              {notifications.filter((n) => !n.read).length} unread
-            </Badge>
+            <div className="flex items-center gap-2">
+              {notifications.some((n) => !n.read) && (
+                <button
+                  type="button"
+                  onClick={handleMarkAllRead}
+                  className="text-xs font-medium text-accent hover:underline"
+                >
+                  Mark all read
+                </button>
+              )}
+              <Badge variant="accent">
+                {notifications.filter((n) => !n.read).length} unread
+              </Badge>
+            </div>
           </CardHeader>
           <CardContent className="space-y-3">
             {notifications.map((item) => (
@@ -377,11 +429,7 @@ export function ProfileClient() {
                   {!item.read && (
                     <button
                       type="button"
-                      onClick={() =>
-                        setNotifications((prev) =>
-                          prev.map((n) => (n.id === item.id ? { ...n, read: true } : n)),
-                        )
-                      }
+                      onClick={() => handleMarkNotificationRead(item.id)}
                       className="text-xs font-medium text-accent hover:underline"
                     >
                       Mark read

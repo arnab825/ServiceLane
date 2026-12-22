@@ -46,24 +46,6 @@ export class WorkshopOpsController {
     });
   }
 
-  @Patch('settings')
-  @WorkshopRoles(StaffRole.WORKSHOP_OWNER)
-  @ApiOperation({ summary: 'Update workshop profile settings (Owner only)' })
-  updateWorkshopProfileSettings(
-    @CurrentWorkshop() ctx: WorkshopContext,
-    @Body() body: { name?: string; phone?: string; taxNumber?: string },
-  ) {
-    return this.prisma.workshopProfile.update({
-      where: { id: ctx.workshopId },
-      data: {
-        ...(body.name !== undefined ? { name: body.name.trim() } : {}),
-        ...(body.phone !== undefined ? { phone: body.phone.trim() || null } : {}),
-        ...(body.taxNumber !== undefined ? { taxNumber: body.taxNumber.trim() || null } : {}),
-      },
-      select: { id: true, name: true, phone: true, taxNumber: true },
-    });
-  }
-
   @Get('appointments')
   @WorkshopRoles(StaffRole.WORKSHOP_OWNER, StaffRole.SERVICE_ADVISOR, StaffRole.TECHNICIAN)
   @ApiOperation({ summary: 'List workshop appointments scoped to tenant workshop' })

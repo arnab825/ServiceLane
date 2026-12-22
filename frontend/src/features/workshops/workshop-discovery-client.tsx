@@ -5,7 +5,9 @@ import Image from 'next/image';
 import Link from 'next/link';
 import dynamic from 'next/dynamic';
 import { useSearchParams } from 'next/navigation';
-import { ArrowRight, Clock, List, Map as MapIcon, MapPin, Search } from 'lucide-react';
+import { useQuery } from '@tanstack/react-query';
+import { ArrowRight, Clock, List, Map as MapIcon, MapPin, Search, Star } from 'lucide-react';
+import { apiRequest } from '@/lib/api-client';
 import { DEMO_WORKSHOPS, SERVICE_CATEGORIES } from '@/lib/public-data';
 import { DemoContentBanner, EmptyState, LoadingState } from '@/components/shared/async-states';
 
@@ -24,6 +26,40 @@ import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
 import { cn } from '@/lib/utils';
 
+interface LiveWorkshopListItem {
+  id: string;
+  slug: string;
+  name: string;
+  description: string | null;
+  verifiedAt: string | null;
+  primaryBranch: {
+    id: string;
+    name: string;
+    area: string | null;
+    city: string;
+    state: string | null;
+    latitude: number | null;
+    longitude: number | null;
+  } | null;
+  serviceCount: number;
+  averageRating: number | null;
+  reviewCount: number;
+}
+
+interface LiveWorkshopListResponse {
+  items: LiveWorkshopListItem[];
+  total: number;
+  limit: number;
+  offset: number;
+}
+
+interface LiveCategory {
+  id: string;
+  slug: string;
+  name: string;
+  serviceCount: number;
+}
+
 export function WorkshopDiscoveryClient() {
   const searchParams = useSearchParams();
   const paramsKey = searchParams.toString();
@@ -31,7 +67,6 @@ export function WorkshopDiscoveryClient() {
   const [query, setQuery] = React.useState(searchParams.get('q') ?? '');
   const [selectedService, setSelectedService] = React.useState(searchParams.get('service') ?? '');
   const [viewMode, setViewMode] = React.useState<'list' | 'map'>('list');
-  const [isFiltering, setIsFiltering] = React.useState(false);
 
   if (paramsKey !== prevParamsKey) {
     setPrevParamsKey(paramsKey);
@@ -39,14 +74,67 @@ export function WorkshopDiscoveryClient() {
     setSelectedService(searchParams.get('service') ?? '');
   }
 
-  function triggerTransition(next: () => void) {
-    setIsFiltering(true);
-    next();
-    window.setTimeout(() => setIsFiltering(false), 180);
-  }
+  const trimmedQuery = query.trim();
+  const workshopsQuery = useQuery({
+    queryKey: ['public-workshops', trimmedQuery, selectedService],
+    queryFn: () => {
+      const params = new URLSearchParams();
+      if (trimmedQuery) params.set('search', trimmedQuery);
+      if (selectedService) params.set('categorySlug', selectedService);
+      const qs = params.toString();
+      return apiRequest<LiveWorkshopListResponse>(`/workshops${qs ? `?${qs}` : ''}`);
+    },
+    staleTime: 60_000,
+    retry: false,
+  });
 
-  const filteredWorkshops = React.useMemo(() => {
-    const q = query.trim().toLowerCase();
+  const categoriesQuery = useQuery({
+    queryKey: ['public-catalog-categories'],
+    queryFn: () => apiRequest<LiveCategory[]>('/catalog/categories'),
+    staleTime: 300_000,
+    retry: false,
+  });
+
+  const categoryOptions = React.useMemo(() => {
+    if (categoriesQuery.data && categoriesQuery.data.length > 0) {
+      return categoriesQuery.data.map((c) => ({ slug: c.slug, title: c.name }));
+    }
+    return SERVICE_CATEGORIES.map((c) => ({ slug: c.slug, title: c.title }));
+  }, [categoriesQuery.data]);
+
+  const hasLiveResults =
+    workshopsQuery.isSuccess && workshopsQuery.data.items.length > 0;
+  const isUsingDemo = !hasLiveResults;
+
+  const displayedWorkshops = React.useMemo(() => {
+    if (hasLiveResults) {
+      return workshopsQuery.data.items.map((shop) => ({
+        slug: shop.slug,
+        name: shop.name,
+        area: shop.primaryBranch?.area ?? shop.primaryBranch?.name ?? 'Main Branch',
+        city: shop.primaryBranch?.city ?? 'India',
+        address: shop.primaryBranch?.name ?? '',
+        hours: `${shop.serviceCount} active service${shop.serviceCount === 1 ? '' : 's'}`,
+        services: selectedService ? [selectedService] : [],
+        specialties: [
+          shop.verifiedAt ? 'Verified Workshop' : 'Active Workshop',
+          shop.averageRating !== null ? `${shop.averageRating} ★ (${shop.reviewCount})` : 'New Listing',
+        ],
+        image: '/images/workshop-bay.jpg',
+        imageAlt: `${shop.name} independent workshop`,
+        summary:
+          shop.description ??
+          'Independent workshop accepting digital bookings and transparent repair estimates.',
+        isDemoListing: false as const,
+        startingNote: 'Itemized estimate shared after intake inspection',
+        lat: shop.primaryBranch?.latitude ?? 12.9716,
+        lng: shop.primaryBranch?.longitude ?? 77.5946,
+        averageRating: shop.averageRating,
+        reviewCount: shop.reviewCount,
+      }));
+    }
+
+    const q = trimmedQuery.toLowerCase();
     return DEMO_WORKSHOPS.filter((shop) => {
       const matchesService = !selectedService || shop.services.includes(selectedService);
       const matchesQuery =
@@ -56,12 +144,20 @@ export function WorkshopDiscoveryClient() {
         shop.city.toLowerCase().includes(q) ||
         shop.specialties.some((s) => s.toLowerCase().includes(q));
       return matchesService && matchesQuery;
-    });
-  }, [query, selectedService]);
+    }).map((shop) => ({
+      ...shop,
+      averageRating: null as number | null,
+      reviewCount: 0,
+    }));
+  }, [hasLiveResults, workshopsQuery.data, trimmedQuery, selectedService]);
+
+  const isLoading = workshopsQuery.isLoading;
 
   return (
     <div className="space-y-6">
-      <DemoContentBanner text="Demonstration workshop listings shown until live database discovery connects in Phases 04–05." />
+      {isUsingDemo && (
+        <DemoContentBanner text="Showing demonstration workshop listings while live database workshops are unavailable or empty." />
+      )}
 
       {/* Search & Category Filter Bar */}
       <div className="space-y-3 rounded-2xl border border-border bg-surface p-4 shadow-[var(--shadow-card)]">
@@ -78,12 +174,10 @@ export function WorkshopDiscoveryClient() {
           </div>
           <button
             type="button"
-            onClick={() =>
-              triggerTransition(() => {
-                setQuery('');
-                setSelectedService('');
-              })
-            }
+            onClick={() => {
+              setQuery('');
+              setSelectedService('');
+            }}
             className="rounded-lg border border-border bg-background px-4 py-2 text-sm font-medium text-foreground-secondary transition-colors hover:border-border-strong hover:text-foreground"
           >
             Reset filters
@@ -94,7 +188,7 @@ export function WorkshopDiscoveryClient() {
           <div className="flex flex-wrap gap-2">
             <button
               type="button"
-              onClick={() => triggerTransition(() => setSelectedService(''))}
+              onClick={() => setSelectedService('')}
               className={cn(
                 'rounded-full border px-3 py-1 text-xs font-medium transition-colors',
                 !selectedService
@@ -104,11 +198,11 @@ export function WorkshopDiscoveryClient() {
             >
               All Services
             </button>
-            {SERVICE_CATEGORIES.map((category) => (
+            {categoryOptions.map((category) => (
               <button
                 key={category.slug}
                 type="button"
-                onClick={() => triggerTransition(() => setSelectedService(category.slug))}
+                onClick={() => setSelectedService(category.slug)}
                 className={cn(
                   'rounded-full border px-3 py-1 text-xs font-medium transition-colors',
                   selectedService === category.slug
@@ -149,12 +243,12 @@ export function WorkshopDiscoveryClient() {
       </div>
 
       {/* Results State */}
-      {isFiltering ? (
+      {isLoading ? (
         <LoadingState rows={3} />
-      ) : filteredWorkshops.length === 0 ? (
+      ) : displayedWorkshops.length === 0 ? (
         <EmptyState
           title="No matching workshops found"
-          description="Try clearing your search term or selecting a different service category. More cities and live PostGIS map search arrive in Phases 05 and 07."
+          description="Try clearing your search term or selecting a different service category."
           actionLabel="Clear filters"
           onAction={() => {
             setQuery('');
@@ -162,10 +256,10 @@ export function WorkshopDiscoveryClient() {
           }}
         />
       ) : viewMode === 'map' ? (
-        <WorkshopMap workshops={filteredWorkshops} />
+        <WorkshopMap workshops={displayedWorkshops as unknown as typeof DEMO_WORKSHOPS} />
       ) : (
         <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-          {filteredWorkshops.map((shop) => (
+          {displayedWorkshops.map((shop) => (
             <article
               key={shop.slug}
               className="group flex flex-col overflow-hidden rounded-2xl border border-border bg-surface transition-colors hover:border-border-strong"
@@ -191,9 +285,20 @@ export function WorkshopDiscoveryClient() {
                       {shop.area}, {shop.city}
                     </p>
                   </div>
-                  <Badge variant="neutral" className="shrink-0">
-                    Demo
-                  </Badge>
+                  {shop.isDemoListing ? (
+                    <Badge variant="neutral" className="shrink-0">
+                      Demo
+                    </Badge>
+                  ) : shop.averageRating !== null ? (
+                    <Badge variant="accent" className="shrink-0 inline-flex items-center gap-1">
+                      <Star className="h-3 w-3 fill-current" />
+                      {shop.averageRating}
+                    </Badge>
+                  ) : (
+                    <Badge variant="neutral" className="shrink-0">
+                      Live
+                    </Badge>
+                  )}
                 </div>
 
                 <p className="mt-3 text-sm leading-relaxed text-foreground-secondary">

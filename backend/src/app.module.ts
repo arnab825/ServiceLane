@@ -11,22 +11,22 @@ import { AdminModule } from './modules/admin/admin.module';
 import { AiModule } from './modules/ai/ai.module';
 import { AiOperationsModule } from './modules/ai-operations/ai-operations.module';
 import { AppointmentsModule } from './modules/appointments/appointments.module';
+import { CatalogModule } from './modules/catalog/catalog.module';
 import { CustomersModule } from './modules/customers/customers.module';
 import {
   BillingModule,
-  CatalogModule,
   EstimatesModule,
   InspectionsModule,
   JobCardsModule,
-  NotificationsModule,
-  ReviewsModule,
   UsersModule,
-  WorkshopsModule,
 } from './modules/domain-modules';
 import { GeoModule } from './modules/geo/geo.module';
+import { NotificationsModule } from './modules/notifications/notifications.module';
+import { ReviewsModule } from './modules/reviews/reviews.module';
 import { SupportModule } from './modules/support/support.module';
 import { VehiclesModule } from './modules/vehicles/vehicles.module';
 import { WorkshopOpsModule } from './modules/workshop-ops/workshop-ops.module';
+import { WorkshopsModule } from './modules/workshops/workshops.module';
 import { RealtimeModule } from './realtime/realtime.module';
 import { PrismaModule } from './prisma/prisma.module';
 import { RedisModule } from './redis/redis.module';

@@ -9,6 +9,7 @@ import { AppointmentStatus, NotificationType, Prisma } from '@prisma/client';
 import { AuditService } from '../../audit/audit.service';
 import type { AuthenticatedUser } from '../../common/types/auth.types';
 import { PrismaService } from '../../prisma/prisma.service';
+import { NotificationsService } from '../notifications/notifications.service';
 import type {
   AvailabilityQuery,
   CancelAppointmentInput,
@@ -30,6 +31,7 @@ export class AppointmentsService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly audit: AuditService,
+    private readonly notifications: NotificationsService,
   ) {}
 
   private requireCustomerProfile(user: AuthenticatedUser): string {
@@ -161,15 +163,16 @@ export class AppointmentsService {
           },
         });
 
-        await tx.notification.create({
-          data: {
+        await this.notifications.create(
+          {
             userId: user.id,
             type: NotificationType.BOOKING,
             title: 'Appointment confirmed',
             body: `Your service slot is booked for ${scheduledStart.toISOString()}.`,
             entityRef: created.id,
           },
-        });
+          tx,
+        );
 
         return created;
       },

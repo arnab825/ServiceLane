@@ -3,12 +3,13 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
+    "postinstall": "prisma generate",
     "build": "nest build",
     "start": "nest start",
     "start:dev": "nest start --watch",
     "start:prod": "node dist/main",
     "typecheck": "tsc --noEmit",
-    "test": "tsc -p tsconfig.json && node --test dist/modules/workshop-ops/repair-lifecycle.spec.js dist/auth/admin-permissions.spec.js",
+    "test": "tsc -p tsconfig.json && node --test dist/modules/workshop-ops/repair-lifecycle.spec.js dist/auth/admin-permissions.spec.js dist/modules/catalog/catalog.service.spec.js dist/modules/workshops/workshops.service.spec.js dist/modules/reviews/reviews.service.spec.js dist/modules/notifications/notifications.service.spec.js",
     "prisma:validate": "prisma validate",
     "prisma:generate": "prisma generate",
     "prisma:migrate:dev": "prisma migrate dev"

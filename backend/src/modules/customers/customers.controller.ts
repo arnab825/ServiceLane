@@ -8,6 +8,7 @@ import { CurrentUser, Roles } from '../../common/decorators/auth.decorators';
 import { ZodValidationPipe } from '../../common/pipes/zod-validation.pipe';
 import type { AuthenticatedUser } from '../../common/types/auth.types';
 import { PrismaService } from '../../prisma/prisma.service';
+import { NotificationsService } from '../notifications/notifications.service';
 
 const updateProfileSchema = z.object({
   fullName: z.string().trim().min(2).max(100).optional(),
@@ -54,7 +55,10 @@ function configureCloudinary() {
 @ApiBearerAuth()
 @Controller('me')
 export class CustomersController {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly notifications: NotificationsService,
+  ) {}
 
   @Get('profile')
   @ApiOperation({ summary: 'Get authenticated user profile' })
@@ -102,20 +106,13 @@ export class CustomersController {
   @Get('notifications')
   @ApiOperation({ summary: 'List authenticated user notifications' })
   listNotifications(@CurrentUser() user: AuthenticatedUser) {
-    return this.prisma.notification.findMany({
-      where: { userId: user.id },
-      orderBy: { createdAt: 'desc' },
-      take: 50,
-    });
+    return this.notifications.listForUser(user.id);
   }
 
   @Patch('notifications/:id/read')
   @ApiOperation({ summary: 'Mark a notification as read' })
   async markRead(@CurrentUser() user: AuthenticatedUser, @Param('id') id: string) {
-    return this.prisma.notification.updateMany({
-      where: { id, userId: user.id },
-      data: { readAt: new Date() },
-    });
+    return this.notifications.markRead(user.id, id);
   }
 
   @Post('avatar')
