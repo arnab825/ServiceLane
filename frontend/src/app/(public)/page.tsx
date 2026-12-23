@@ -21,6 +21,7 @@ import { buttonVariants } from '@/components/ui/button';
 import { AutomotiveHero } from '@/components/sections/automotive-hero';
 import { HowItWorksSteps } from '@/components/sections/how-it-works-steps';
 import { InteractiveInspectionPreview } from '@/components/sections/interactive-inspection-preview';
+import { DigitalTwinShowcase } from '@/components/sections/digital-twin-showcase';
 import { FaqAccordion } from '@/components/sections/faq-accordion';
 import { ContactForm } from '@/components/sections/contact-form';
 
@@ -224,7 +225,10 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* 6. Location-Based Workshop Discovery Spotlight */}
+      {/* 6. Interactive 3D Vehicle Digital Twin Showcase */}
+      <DigitalTwinShowcase />
+
+      {/* 7. Location-Based Workshop Discovery Spotlight */}
       <section className="border-y border-border bg-surface">
         <div className="mx-auto max-w-[1280px] px-4 py-16 md:px-6 lg:px-8 lg:py-24">
           <div className="mb-8 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">

@@ -28,6 +28,7 @@ export interface NavItem {
 export const PUBLIC_NAV_ITEMS: readonly { label: string; href: string }[] = [
   { label: 'Services', href: '/services' },
   { label: 'Workshops', href: '/workshops' },
+  { label: 'Digital Twin', href: '/digital-twin' },
   { label: 'How It Works', href: '/how-it-works' },
   { label: 'About', href: '/about' },
   { label: 'Help', href: '/help' },

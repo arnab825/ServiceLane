@@ -8,6 +8,7 @@ const FOOTER_COLUMNS = [
     links: [
       { label: 'Services', href: '/services' },
       { label: 'Find Workshops', href: '/workshops' },
+      { label: '3D Digital Twin', href: '/digital-twin' },
       { label: 'How It Works', href: '/how-it-works' },
     ],
   },
