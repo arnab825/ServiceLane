@@ -68,18 +68,8 @@ export function DigitalTwinShowcase() {
   return (
     <section
       id="digital-twin"
-      className="relative overflow-hidden border-y border-white/10 bg-[#090d14] text-white"
+      className="relative overflow-hidden border-y border-border bg-surface text-foreground"
     >
-      {/* Ambient cyan studio glow */}
-      <div
-        className="pointer-events-none absolute -top-32 right-0 h-[420px] w-[520px] rounded-full bg-cyan-500/12 blur-[120px]"
-        aria-hidden="true"
-      />
-      <div
-        className="pointer-events-none absolute -bottom-32 left-1/4 h-[340px] w-[420px] rounded-full bg-blue-600/12 blur-[120px]"
-        aria-hidden="true"
-      />
-
       <div className="relative mx-auto max-w-[1280px] px-4 py-16 md:px-6 lg:px-8 lg:py-24">
         <div className="grid gap-10 lg:grid-cols-12 lg:items-center lg:gap-12">
           {/* Left Narrative & Controls */}
@@ -90,23 +80,23 @@ export function DigitalTwinShowcase() {
             transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
             className="lg:col-span-5"
           >
-            <div className="inline-flex items-center gap-2 rounded-full border border-cyan-400/25 bg-cyan-400/10 px-3 py-1 text-[11px] font-mono font-semibold uppercase tracking-[0.12em] text-cyan-300">
+            <div className="inline-flex items-center gap-2 rounded-full border border-accent/25 bg-accent-subtle px-3 py-1 text-[11px] font-mono font-semibold uppercase tracking-[0.12em] text-accent">
               <Sparkles className="h-3.5 w-3.5" />
               Interactive 3D Render
             </div>
 
-            <h2 className="mt-4 font-display text-3xl font-bold tracking-[-0.03em] text-white md:text-4xl">
+            <h2 className="mt-4 font-display text-3xl font-bold tracking-[-0.03em] text-foreground md:text-4xl">
               Explore the Vehicle Digital Twin
             </h2>
 
-            <p className="mt-3 text-sm leading-relaxed text-slate-300 md:text-base">
+            <p className="mt-3 text-sm leading-relaxed text-foreground-secondary md:text-base">
               Built in Blender and brought straight into the browser with real-time WebGL lighting,
-              animated cyan scan meshes, exploded assemblies, and smooth camera transitions.
+              animated scan meshes, exploded assemblies, and smooth camera transitions.
             </p>
 
             {/* Zone Switcher */}
             <div className="mt-6">
-              <p className="mb-2.5 font-mono text-[11px] uppercase tracking-[0.12em] text-slate-400">
+              <p className="mb-2.5 font-mono text-[11px] uppercase tracking-[0.12em] text-foreground-muted">
                 Focus Camera Preset
               </p>
               <div className="flex flex-wrap gap-2">
@@ -120,8 +110,8 @@ export function DigitalTwinShowcase() {
                       className={cn(
                         'inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-medium transition-all',
                         selected
-                          ? 'border-cyan-400 bg-cyan-400/15 text-cyan-200 shadow-[0_0_20px_rgba(34,211,238,0.2)]'
-                          : 'border-white/15 bg-white/5 text-slate-300 hover:border-white/30 hover:bg-white/10 hover:text-white',
+                          ? 'border-accent bg-accent-subtle text-accent'
+                          : 'border-border bg-background text-foreground-secondary hover:border-border-strong hover:text-foreground',
                       )}
                     >
                       <span className="font-mono text-[10px] opacity-75">{zone.code}</span>
@@ -133,16 +123,16 @@ export function DigitalTwinShowcase() {
             </div>
 
             {/* Active Zone Summary Card */}
-            <div className="mt-5 rounded-xl border border-white/10 bg-white/[0.04] p-4 backdrop-blur-sm">
+            <div className="mt-5 rounded-xl border border-border bg-background p-4">
               <div className="flex items-center justify-between gap-2">
-                <p className="font-display text-sm font-semibold text-white">
+                <p className="font-display text-sm font-semibold text-foreground">
                   {currentZone.label}
                 </p>
-                <span className="rounded-full border border-cyan-400/25 bg-cyan-400/10 px-2 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-cyan-300">
+                <span className="rounded-full border border-accent/25 bg-accent-subtle px-2 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-accent">
                   Zone {currentZone.code}
                 </span>
               </div>
-              <p className="mt-1.5 text-xs leading-relaxed text-slate-300">
+              <p className="mt-1.5 text-xs leading-relaxed text-foreground-secondary">
                 {currentZone.summary}
               </p>
             </div>
@@ -154,7 +144,6 @@ export function DigitalTwinShowcase() {
                 className={buttonVariants({
                   variant: 'primary',
                   size: 'lg',
-                  className: 'bg-cyan-400 text-[#071019] hover:bg-cyan-300',
                 })}
               >
                 Open Full 3D Studio
@@ -166,7 +155,10 @@ export function DigitalTwinShowcase() {
                   setActiveZone('overview');
                   setResetSignal((n) => n + 1);
                 }}
-                className="inline-flex h-11 items-center gap-2 rounded-lg border border-white/15 bg-white/5 px-4 text-sm font-medium text-slate-200 transition-colors hover:border-white/30 hover:bg-white/10 hover:text-white"
+                className={buttonVariants({
+                  variant: 'outline',
+                  size: 'lg',
+                })}
               >
                 <RotateCcw className="h-4 w-4" />
                 Reset View
