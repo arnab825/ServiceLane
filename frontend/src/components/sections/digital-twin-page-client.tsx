@@ -49,7 +49,7 @@ const DigitalTwinViewer = dynamic(
           className="object-cover opacity-80"
           priority
         />
-        <div className="relative z-10 rounded-full border border-cyan-400/30 bg-[#0b111b]/85 px-4 py-2 font-mono text-xs uppercase tracking-[0.14em] text-cyan-300 backdrop-blur-md">
+        <div className="relative z-10 rounded-full border border-cyan-400/30 bg-surface/85 px-4 py-2 font-mono text-xs uppercase tracking-[0.14em] text-accent backdrop-blur-md">
           Initializing 3D Studio Engine
         </div>
       </div>
@@ -73,7 +73,7 @@ const STATUS_STYLE: Record<
   },
   INFO: {
     label: 'Studio View',
-    className: 'border-cyan-400/30 bg-cyan-400/15 text-cyan-300',
+    className: 'border-cyan-400/30 bg-cyan-400/15 text-accent',
     Icon: Info,
   },
 };
@@ -113,9 +113,9 @@ export function DigitalTwinPageClient() {
   ];
 
   return (
-    <div className="bg-[#070b11] text-white">
+    <div className="bg-background text-foreground">
       {/* 1. Studio Header */}
-      <section className="relative overflow-hidden border-b border-white/10">
+      <section className="relative overflow-hidden border-b border-border">
         <div
           className="pointer-events-none absolute -top-28 left-1/3 h-[380px] w-[620px] rounded-full bg-cyan-500/10 blur-[120px]"
           aria-hidden="true"
@@ -123,7 +123,7 @@ export function DigitalTwinPageClient() {
         <div className="relative mx-auto max-w-[1280px] px-4 py-10 md:px-6 lg:px-8 lg:py-12">
           <Link
             href="/"
-            className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-400 transition-colors hover:text-white"
+            className="inline-flex items-center gap-1.5 text-xs font-medium text-foreground-muted transition-colors hover:text-foreground"
           >
             <ArrowLeft className="h-3.5 w-3.5" />
             Back to ServiceLane
@@ -131,14 +131,14 @@ export function DigitalTwinPageClient() {
 
           <div className="mt-4 flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
             <div className="max-w-2xl">
-              <div className="inline-flex items-center gap-2 rounded-full border border-cyan-400/25 bg-cyan-400/10 px-3 py-1 font-mono text-[11px] font-semibold uppercase tracking-[0.12em] text-cyan-300">
+              <div className="inline-flex items-center gap-2 rounded-full border border-accent/25 bg-accent-subtle px-3 py-1 font-mono text-[11px] font-semibold uppercase tracking-[0.12em] text-accent">
                 <Sparkles className="h-3.5 w-3.5" />
                 Blender Asset · Live WebGL
               </div>
-              <h1 className="mt-3 font-display text-3xl font-bold tracking-[-0.03em] text-white sm:text-4xl lg:text-5xl">
+              <h1 className="mt-3 font-display text-3xl font-bold tracking-[-0.03em] text-foreground sm:text-4xl lg:text-5xl">
                 Vehicle Digital Twin Studio
               </h1>
-              <p className="mt-3 text-sm leading-relaxed text-slate-300 md:text-base">
+              <p className="mt-3 text-sm leading-relaxed text-foreground-secondary md:text-base">
                 Interactive 3D showcase of the ServiceLane reference vehicle rendered in Blender
                 and exported with layered wireframe scan meshes, callouts, and mechanical
                 sub-assemblies.
@@ -158,8 +158,8 @@ export function DigitalTwinPageClient() {
                       className={cn(
                         'inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-medium transition-all',
                         selected
-                          ? 'border-cyan-400 bg-cyan-400/20 text-cyan-200 shadow-[0_0_24px_rgba(34,211,238,0.22)]'
-                          : 'border-white/15 bg-white/5 text-slate-300 hover:border-white/30 hover:bg-white/10 hover:text-white',
+                          ? 'border-cyan-400 bg-cyan-400/20 text-accent shadow-[0_0_24px_rgba(34,211,238,0.22)]'
+                          : 'border-border bg-surface-muted text-foreground-secondary hover:border-white/30 hover:bg-white/10 hover:text-foreground',
                       )}
                     >
                       <span className="font-mono text-[10px] opacity-75">{zone.code}</span>
@@ -178,7 +178,7 @@ export function DigitalTwinPageClient() {
         <div className="grid gap-6 lg:grid-cols-12 lg:items-start">
           {/* Main Viewport Card */}
           <div className="lg:col-span-8">
-            <div className="overflow-hidden rounded-2xl border border-white/15 bg-[#090d14] shadow-[0_32px_90px_-24px_rgba(0,0,0,0.85)]">
+            <div className="overflow-hidden rounded-2xl border border-border bg-[#090d14] shadow-[0_32px_90px_-24px_rgba(0,0,0,0.85)]">
               <div className="relative">
                 <DigitalTwinViewer
                   activeZone={activeZone}
@@ -188,7 +188,7 @@ export function DigitalTwinPageClient() {
                 />
 
                 {/* Top-left HUD badge */}
-                <div className="pointer-events-none absolute left-4 top-4 flex items-center gap-2 rounded-lg border border-white/15 bg-[#070b11]/75 px-3 py-1.5 font-mono text-[11px] text-slate-200 backdrop-blur-md">
+                <div className="pointer-events-none absolute left-4 top-4 flex items-center gap-2 rounded-lg border border-border bg-[#070b11]/75 px-3 py-1.5 font-mono text-[11px] text-slate-200 backdrop-blur-md">
                   <span className="h-2 w-2 rounded-full bg-cyan-400 shadow-[0_0_8px_#22d3ee]" />
                   <span>{currentZone.code} / {currentZone.shortLabel.toUpperCase()}</span>
                 </div>
@@ -208,7 +208,7 @@ export function DigitalTwinPageClient() {
                     });
                     setResetSignal((n) => n + 1);
                   }}
-                  className="absolute right-4 top-4 inline-flex items-center gap-1.5 rounded-lg border border-white/15 bg-[#070b11]/75 px-3 py-1.5 text-xs font-medium text-slate-200 backdrop-blur-md transition-colors hover:border-cyan-400/50 hover:text-white"
+                  className="absolute right-4 top-4 inline-flex items-center gap-1.5 rounded-lg border border-white/15 bg-[#070b11]/80 px-3 py-1.5 text-xs font-medium text-slate-200 backdrop-blur-md transition-colors hover:border-accent/60 hover:text-white"
                 >
                   <RotateCcw className="h-3.5 w-3.5" />
                   Reset Studio
@@ -216,7 +216,7 @@ export function DigitalTwinPageClient() {
               </div>
 
               {/* Layer & Animation Controls Bar */}
-              <div className="border-t border-white/10 bg-[#0b111b] p-4">
+              <div className="border-t border-border bg-surface p-4">
                 <div className="flex flex-wrap items-center gap-2">
                   {controlButtons.map(({ key, label, Icon }) => {
                     const active = viewerState[key];
@@ -228,8 +228,8 @@ export function DigitalTwinPageClient() {
                         className={cn(
                           'inline-flex items-center gap-1.5 rounded-lg border px-3 py-2 text-xs font-medium transition-all',
                           active
-                            ? 'border-cyan-400/45 bg-cyan-400/15 text-cyan-200'
-                            : 'border-white/10 bg-white/[0.04] text-slate-400 hover:border-white/25 hover:text-white',
+                            ? 'border-cyan-400/45 bg-cyan-400/15 text-accent'
+                            : 'border-border bg-surface text-foreground-muted hover:border-white/25 hover:text-foreground',
                         )}
                       >
                         <Icon className="h-3.5 w-3.5" />
@@ -255,14 +255,14 @@ export function DigitalTwinPageClient() {
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -10 }}
                 transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
-                className="rounded-2xl border border-white/15 bg-white/[0.04] p-6 backdrop-blur-sm"
+                className="rounded-2xl border border-border bg-surface p-6 backdrop-blur-sm"
               >
                 <div className="flex items-start justify-between gap-3">
                   <div>
-                    <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-cyan-300">
+                    <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-accent">
                       Zone {currentZone.code}
                     </p>
-                    <h2 className="mt-1 font-display text-xl font-semibold text-white">
+                    <h2 className="mt-1 font-display text-xl font-semibold text-foreground">
                       {currentZone.label}
                     </h2>
                   </div>
@@ -277,23 +277,23 @@ export function DigitalTwinPageClient() {
                   </span>
                 </div>
 
-                <p className="mt-3 text-sm leading-relaxed text-slate-300">
+                <p className="mt-3 text-sm leading-relaxed text-foreground-secondary">
                   {currentZone.summary}
                 </p>
 
-                <div className="mt-5 space-y-2 border-t border-white/10 pt-4">
+                <div className="mt-5 space-y-2 border-t border-border pt-4">
                   {currentZone.specs.map((spec) => (
                     <div
                       key={spec.label}
                       className="flex items-center justify-between gap-3 text-xs"
                     >
-                      <span className="text-slate-400">{spec.label}</span>
-                      <span className="font-mono font-medium text-white">{spec.value}</span>
+                      <span className="text-foreground-muted">{spec.label}</span>
+                      <span className="font-mono font-medium text-foreground">{spec.value}</span>
                     </div>
                   ))}
                 </div>
 
-                <ul className="mt-5 space-y-2 border-t border-white/10 pt-4 text-xs text-slate-300">
+                <ul className="mt-5 space-y-2 border-t border-border pt-4 text-xs text-foreground-secondary">
                   {currentZone.highlights.map((item) => (
                     <li key={item} className="flex items-start gap-2">
                       <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-cyan-400" />
@@ -305,9 +305,9 @@ export function DigitalTwinPageClient() {
             </AnimatePresence>
 
             {/* Quick Mode Card */}
-            <div className="rounded-2xl border border-white/10 bg-[#0b111b] p-5">
-              <div className="flex items-center gap-2 text-xs font-semibold text-white">
-                <Eye className="h-4 w-4 text-cyan-400" />
+            <div className="rounded-2xl border border-border bg-surface p-5">
+              <div className="flex items-center gap-2 text-xs font-semibold text-foreground">
+                <Eye className="h-4 w-4 text-accent" />
                 Recommended Animations
               </div>
               <div className="mt-3 grid grid-cols-2 gap-2">
@@ -324,10 +324,10 @@ export function DigitalTwinPageClient() {
                       autoRotate: true,
                     });
                   }}
-                  className="rounded-lg border border-white/10 bg-white/5 px-3 py-2 text-left text-xs transition-colors hover:border-cyan-400/40 hover:bg-cyan-400/10"
+                  className="rounded-lg border border-border bg-surface-muted px-3 py-2 text-left text-xs transition-colors hover:border-cyan-400/40 hover:bg-cyan-400/10"
                 >
-                  <p className="font-medium text-white">Exploded Tour</p>
-                  <p className="mt-0.5 text-[11px] text-slate-400">Separate assemblies</p>
+                  <p className="font-medium text-foreground">Exploded Tour</p>
+                  <p className="mt-0.5 text-[11px] text-foreground-muted">Separate assemblies</p>
                 </button>
                 <button
                   type="button"
@@ -342,10 +342,10 @@ export function DigitalTwinPageClient() {
                       autoRotate: false,
                     });
                   }}
-                  className="rounded-lg border border-white/10 bg-white/5 px-3 py-2 text-left text-xs transition-colors hover:border-cyan-400/40 hover:bg-cyan-400/10"
+                  className="rounded-lg border border-border bg-surface-muted px-3 py-2 text-left text-xs transition-colors hover:border-cyan-400/40 hover:bg-cyan-400/10"
                 >
-                  <p className="font-medium text-white">Rolling Brake</p>
-                  <p className="mt-0.5 text-[11px] text-slate-400">Spin wheels & focus</p>
+                  <p className="font-medium text-foreground">Rolling Brake</p>
+                  <p className="mt-0.5 text-[11px] text-foreground-muted">Spin wheels & focus</p>
                 </button>
               </div>
             </div>
@@ -354,7 +354,7 @@ export function DigitalTwinPageClient() {
       </section>
 
       {/* 3. Original Blender Render Comparison */}
-      <section className="border-t border-white/10 bg-[#0b1018]">
+      <section className="border-t border-border bg-surface-muted/40">
         <div className="mx-auto max-w-[1280px] px-4 py-16 md:px-6 lg:px-8 lg:py-20">
           <div className="grid gap-10 lg:grid-cols-12 lg:items-center">
             <motion.div
@@ -364,7 +364,7 @@ export function DigitalTwinPageClient() {
               transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
               className="lg:col-span-6"
             >
-              <div className="overflow-hidden rounded-2xl border border-white/15 bg-[#090d14] shadow-2xl">
+              <div className="overflow-hidden rounded-2xl border border-border bg-[#090d14] shadow-2xl">
                 <div className="relative aspect-[16/9] w-full">
                   <Image
                     src="/images/vehicle-digital-twin-render.png"
@@ -374,9 +374,9 @@ export function DigitalTwinPageClient() {
                     className="object-cover"
                   />
                 </div>
-                <div className="flex items-center justify-between border-t border-white/10 px-4 py-2.5 font-mono text-[11px] text-slate-400">
+                <div className="flex items-center justify-between border-t border-border px-4 py-2.5 font-mono text-[11px] text-foreground-muted">
                   <span>Source Render: vehicle-digital-twin-render.png</span>
-                  <span className="text-cyan-300">1920 × 1080</span>
+                  <span className="text-accent">1920 × 1080</span>
                 </div>
               </div>
             </motion.div>
@@ -388,13 +388,13 @@ export function DigitalTwinPageClient() {
               transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
               className="lg:col-span-6"
             >
-              <p className="font-mono text-xs font-semibold uppercase tracking-[0.12em] text-cyan-300">
+              <p className="font-mono text-xs font-semibold uppercase tracking-[0.12em] text-accent">
                 From Blender to Browser
               </p>
-              <h2 className="mt-2 font-display text-3xl font-bold tracking-[-0.03em] text-white">
+              <h2 className="mt-2 font-display text-3xl font-bold tracking-[-0.03em] text-foreground">
                 Faithful to the original studio render—now interactive
               </h2>
-              <p className="mt-3 text-sm leading-relaxed text-slate-300 md:text-base">
+              <p className="mt-3 text-sm leading-relaxed text-foreground-secondary md:text-base">
                 Rather than embedding a static image, ServiceLane loads the exported glTF 2.0
                 model (`vehicle-digital-twin.glb`) directly into Three.js with studio reflections,
                 clearcoat paint lighting, and real-time mesh animations keyed to the exact Blender
@@ -408,10 +408,10 @@ export function DigitalTwinPageClient() {
                 ].map((stat) => (
                   <div
                     key={stat.label}
-                    className="rounded-xl border border-white/10 bg-white/[0.03] p-4"
+                    className="rounded-xl border border-border bg-surface p-4"
                   >
-                    <p className="font-mono text-2xl font-bold text-white">{stat.value}</p>
-                    <p className="mt-1 text-xs text-slate-400">{stat.label}</p>
+                    <p className="font-mono text-2xl font-bold text-foreground">{stat.value}</p>
+                    <p className="mt-1 text-xs text-foreground-muted">{stat.label}</p>
                   </div>
                 ))}
               </div>
@@ -421,19 +421,19 @@ export function DigitalTwinPageClient() {
       </section>
 
       {/* 4. Assembly Hierarchy */}
-      <section className="border-t border-white/10">
+      <section className="border-t border-border">
         <div className="mx-auto max-w-[1280px] px-4 py-16 md:px-6 lg:px-8 lg:py-20">
           <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
             <div>
-              <p className="inline-flex items-center gap-1.5 font-mono text-xs font-semibold uppercase tracking-[0.12em] text-cyan-300">
+              <p className="inline-flex items-center gap-1.5 font-mono text-xs font-semibold uppercase tracking-[0.12em] text-accent">
                 <Cpu className="h-3.5 w-3.5" />
                 Asset Architecture
               </p>
-              <h2 className="mt-2 font-display text-3xl font-bold tracking-[-0.03em] text-white">
+              <h2 className="mt-2 font-display text-3xl font-bold tracking-[-0.03em] text-foreground">
                 Controllable 3D scene layers
               </h2>
             </div>
-            <p className="font-mono text-xs text-slate-400">
+            <p className="font-mono text-xs text-foreground-muted">
               Source: assets/vehicle-digital-twin.blend
             </p>
           </div>
@@ -442,16 +442,16 @@ export function DigitalTwinPageClient() {
             {DIGITAL_TWIN_NODE_GROUPS.map((group) => (
               <div
                 key={group.category}
-                className="rounded-2xl border border-white/10 bg-white/[0.03] p-5"
+                className="rounded-2xl border border-border bg-surface p-5"
               >
-                <h3 className="font-display text-sm font-semibold text-white">
+                <h3 className="font-display text-sm font-semibold text-foreground">
                   {group.category}
                 </h3>
-                <ul className="mt-3 space-y-1.5 font-mono text-[11px] text-slate-300">
+                <ul className="mt-3 space-y-1.5 font-mono text-[11px] text-foreground-secondary">
                   {group.nodes.map((node) => (
                     <li
                       key={node}
-                      className="rounded bg-white/[0.04] px-2 py-1 text-cyan-200/90"
+                      className="rounded bg-surface px-2 py-1 text-accent/90"
                     >
                       {node}
                     </li>
@@ -463,10 +463,10 @@ export function DigitalTwinPageClient() {
 
           <div className="mt-12 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-cyan-400/20 bg-gradient-to-r from-cyan-500/10 via-blue-500/10 to-transparent p-6">
             <div>
-              <h3 className="font-display text-lg font-semibold text-white">
+              <h3 className="font-display text-lg font-semibold text-foreground">
                 See how digital inspections work with real workshops
               </h3>
-              <p className="mt-1 text-sm text-slate-300">
+              <p className="mt-1 text-sm text-foreground-secondary">
                 Explore the ServiceLane inspection workflow or browse independent workshops near
                 you.
               </p>
@@ -477,7 +477,7 @@ export function DigitalTwinPageClient() {
                 className={buttonVariants({
                   variant: 'outline',
                   size: 'sm',
-                  className: 'border-white/20 bg-white/5 text-white hover:bg-white/10',
+                  className: 'border-white/20 bg-surface-muted text-foreground hover:bg-white/10',
                 })}
               >
                 How It Works
@@ -487,7 +487,7 @@ export function DigitalTwinPageClient() {
                 className={buttonVariants({
                   variant: 'primary',
                   size: 'sm',
-                  className: 'bg-cyan-400 text-[#071019] hover:bg-cyan-300',
+                  className: 'bg-accent text-accent-foreground hover:opacity-90',
                 })}
               >
                 Find Workshops
