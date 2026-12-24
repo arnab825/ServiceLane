@@ -40,7 +40,7 @@ const DigitalTwinViewer = dynamic(
   {
     ssr: false,
     loading: () => (
-      <div className="relative flex h-[500px] items-center justify-center overflow-hidden bg-[#090d14] sm:h-[580px] lg:h-[660px]">
+      <div className="relative flex h-[500px] items-center justify-center overflow-hidden bg-[#edf1f7] dark:bg-[#090d14] sm:h-[580px] lg:h-[660px]">
         <Image
           src="/images/vehicle-digital-twin-render.png"
           alt="Vehicle Digital Twin Blender render"
@@ -49,7 +49,7 @@ const DigitalTwinViewer = dynamic(
           className="object-cover opacity-80"
           priority
         />
-        <div className="relative z-10 rounded-full border border-cyan-400/30 bg-surface/85 px-4 py-2 font-mono text-xs uppercase tracking-[0.14em] text-accent backdrop-blur-md">
+        <div className="relative z-10 rounded-full border border-accent/30 bg-surface/85 px-4 py-2 font-mono text-xs uppercase tracking-[0.14em] text-accent backdrop-blur-md">
           Initializing 3D Studio Engine
         </div>
       </div>
@@ -63,17 +63,17 @@ const STATUS_STYLE: Record<
 > = {
   PASS: {
     label: 'Pass',
-    className: 'border-emerald-400/30 bg-emerald-400/15 text-emerald-300',
+    className: 'border-status-pass-fg/25 bg-status-pass-bg text-status-pass-fg',
     Icon: CheckCircle2,
   },
   ATTENTION: {
     label: 'Attention',
-    className: 'border-amber-400/30 bg-amber-400/15 text-amber-300',
+    className: 'border-status-attention-fg/25 bg-status-attention-bg text-status-attention-fg',
     Icon: AlertTriangle,
   },
   INFO: {
     label: 'Studio View',
-    className: 'border-cyan-400/30 bg-cyan-400/15 text-accent',
+    className: 'border-accent/25 bg-accent-subtle text-accent',
     Icon: Info,
   },
 };
@@ -178,7 +178,7 @@ export function DigitalTwinPageClient() {
         <div className="grid gap-6 lg:grid-cols-12 lg:items-start">
           {/* Main Viewport Card */}
           <div className="lg:col-span-8">
-            <div className="overflow-hidden rounded-2xl border border-border bg-[#090d14] shadow-[0_32px_90px_-24px_rgba(0,0,0,0.85)]">
+            <div className="overflow-hidden rounded-2xl border border-border bg-surface shadow-[var(--shadow-card)] dark:border-white/15 dark:bg-[#090d14] dark:shadow-[0_32px_90px_-24px_rgba(0,0,0,0.85)]">
               <div className="relative">
                 <DigitalTwinViewer
                   activeZone={activeZone}
@@ -188,8 +188,8 @@ export function DigitalTwinPageClient() {
                 />
 
                 {/* Top-left HUD badge */}
-                <div className="pointer-events-none absolute left-4 top-4 flex items-center gap-2 rounded-lg border border-border bg-[#070b11]/75 px-3 py-1.5 font-mono text-[11px] text-slate-200 backdrop-blur-md">
-                  <span className="h-2 w-2 rounded-full bg-cyan-400 shadow-[0_0_8px_#22d3ee]" />
+                <div className="pointer-events-none absolute left-4 top-4 flex items-center gap-2 rounded-lg border border-border/80 bg-surface/85 px-3 py-1.5 font-mono text-[11px] text-foreground backdrop-blur-md">
+                  <span className="h-2 w-2 rounded-full bg-accent shadow-[0_0_8px_var(--accent)]" />
                   <span>{currentZone.code} / {currentZone.shortLabel.toUpperCase()}</span>
                 </div>
 
@@ -208,7 +208,7 @@ export function DigitalTwinPageClient() {
                     });
                     setResetSignal((n) => n + 1);
                   }}
-                  className="absolute right-4 top-4 inline-flex items-center gap-1.5 rounded-lg border border-white/15 bg-[#070b11]/80 px-3 py-1.5 text-xs font-medium text-slate-200 backdrop-blur-md transition-colors hover:border-accent/60 hover:text-white"
+                  className="absolute right-4 top-4 inline-flex items-center gap-1.5 rounded-lg border border-border/80 bg-surface/85 px-3 py-1.5 text-xs font-medium text-foreground backdrop-blur-md transition-colors hover:border-accent/60 hover:text-accent"
                 >
                   <RotateCcw className="h-3.5 w-3.5" />
                   Reset Studio
@@ -228,8 +228,8 @@ export function DigitalTwinPageClient() {
                         className={cn(
                           'inline-flex items-center gap-1.5 rounded-lg border px-3 py-2 text-xs font-medium transition-all',
                           active
-                            ? 'border-cyan-400/45 bg-cyan-400/15 text-accent'
-                            : 'border-border bg-surface text-foreground-muted hover:border-white/25 hover:text-foreground',
+                            ? 'border-accent/45 bg-accent-subtle text-accent'
+                            : 'border-border bg-background text-foreground-secondary hover:border-border-strong hover:text-foreground',
                         )}
                       >
                         <Icon className="h-3.5 w-3.5" />
@@ -238,7 +238,7 @@ export function DigitalTwinPageClient() {
                     );
                   })}
                 </div>
-                <p className="mt-3 font-mono text-[11px] text-slate-500">
+                <p className="mt-3 font-mono text-[11px] text-foreground-muted">
                   Controls: Left-drag to orbit · Scroll wheel to zoom · Click any zone preset to
                   animate the camera smoothly
                 </p>

@@ -2,6 +2,7 @@
 
 import * as React from 'react';
 import Image from 'next/image';
+import { useTheme } from 'next-themes';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
@@ -82,6 +83,107 @@ function detectWebGL(): boolean {
   }
 }
 
+interface StudioThemeRefs {
+  scene: THREE.Scene;
+  floorMat: THREE.MeshStandardMaterial;
+  outerRingMat: THREE.MeshBasicMaterial;
+  innerRingMat: THREE.MeshBasicMaterial;
+  grid: THREE.GridHelper;
+  hemiLight: THREE.HemisphereLight;
+  keyLight: THREE.DirectionalLight;
+  rimLight: THREE.DirectionalLight;
+  fillLight: THREE.PointLight;
+  scanMat: THREE.MeshBasicMaterial;
+  scanCurtainMat: THREE.MeshBasicMaterial;
+  renderer: THREE.WebGLRenderer;
+  emissiveMaterials: {
+    mat: THREE.MeshStandardMaterial;
+    baseIntensity: number;
+    baseColor: THREE.Color;
+    baseEmissive: THREE.Color;
+    nodeName: string;
+  }[];
+}
+
+function applyStudioThemeToRefs(refs: StudioThemeRefs | null, dark: boolean) {
+  if (!refs) return;
+
+  const bgHex = dark ? '#090d14' : '#edf1f7';
+  refs.scene.background = new THREE.Color(bgHex);
+  refs.scene.fog = new THREE.Fog(bgHex, dark ? 10 : 12, dark ? 24 : 28);
+  refs.renderer.toneMappingExposure = dark ? 1.1 : 1.02;
+  refs.scene.environmentIntensity = dark ? 0.72 : 0.95;
+
+  refs.hemiLight.color.set(dark ? '#cfe3ff' : '#ffffff');
+  refs.hemiLight.groundColor.set(dark ? '#161b24' : '#cbd5e1');
+  refs.hemiLight.intensity = dark ? 0.85 : 1.25;
+
+  refs.keyLight.color.set(dark ? '#f8fbff' : '#ffffff');
+  refs.keyLight.intensity = dark ? 2.4 : 2.55;
+
+  refs.rimLight.color.set(dark ? '#7fdcff' : '#60a5fa');
+  refs.rimLight.intensity = dark ? 1.35 : 0.85;
+
+  refs.fillLight.color.set(dark ? '#38bdf8' : '#3b82f6');
+  refs.fillLight.intensity = dark ? 3.2 : 1.6;
+
+  refs.floorMat.color.set(dark ? '#171d27' : '#e2e8f0');
+  refs.floorMat.roughness = dark ? 0.52 : 0.72;
+  refs.floorMat.metalness = dark ? 0.25 : 0.05;
+  refs.floorMat.opacity = dark ? 0.86 : 0.92;
+  refs.floorMat.needsUpdate = true;
+
+  refs.outerRingMat.color.set(dark ? '#38bdf8' : '#1d5eff');
+  refs.outerRingMat.opacity = dark ? 0.28 : 0.24;
+
+  refs.innerRingMat.color.set(dark ? '#93c5fd' : '#3b82f6');
+  refs.innerRingMat.opacity = dark ? 0.14 : 0.14;
+
+  const gridMats = Array.isArray(refs.grid.material)
+    ? refs.grid.material
+    : [refs.grid.material];
+  gridMats.forEach((m, idx) => {
+    if (m instanceof THREE.LineBasicMaterial) {
+      m.color.set(
+        dark
+          ? idx === 0
+            ? '#263448'
+            : '#151e2b'
+          : idx === 0
+            ? '#cbd5e1'
+            : '#dce3ec',
+      );
+      m.opacity = dark ? 0.35 : 0.6;
+      m.transparent = true;
+    }
+  });
+
+  refs.scanMat.color.set(dark ? '#38e8ff' : '#1d5eff');
+  refs.scanMat.blending = dark ? THREE.AdditiveBlending : THREE.NormalBlending;
+  refs.scanMat.needsUpdate = true;
+
+  refs.scanCurtainMat.color.set(dark ? '#22d3ee' : '#3b82f6');
+  refs.scanCurtainMat.blending = dark ? THREE.AdditiveBlending : THREE.NormalBlending;
+  refs.scanCurtainMat.needsUpdate = true;
+
+  refs.emissiveMaterials.forEach(({ mat, baseColor, baseEmissive, nodeName }) => {
+    if (dark) {
+      mat.color.copy(baseColor);
+      mat.emissive.copy(baseEmissive);
+    } else {
+      const isLabel = nodeName.includes('Label') || mat.name === 'DT_Annotation_Text';
+      if (isLabel) {
+        mat.color.set('#0f172a');
+        mat.emissive.set('#1e293b');
+      } else {
+        mat.color.set('#0284c7');
+        mat.emissive.set('#1d5eff');
+      }
+    }
+    mat.needsUpdate = true;
+  });
+}
+
 export function DigitalTwinViewer({
   activeZone,
   state,
@@ -91,6 +193,10 @@ export function DigitalTwinViewer({
   resetSignal = 0,
 }: DigitalTwinViewerProps) {
   const containerRef = React.useRef<HTMLDivElement>(null);
+  const { resolvedTheme } = useTheme();
+  const isDark = resolvedTheme === 'dark';
+  const isDarkRef = React.useRef(isDark);
+  const themeRefs = React.useRef<StudioThemeRefs | null>(null);
   const [loadProgress, setLoadProgress] = React.useState(0);
   const [isLoaded, setIsLoaded] = React.useState(false);
   const [errorMessage, setErrorMessage] = React.useState<string | null>(() => {
@@ -112,6 +218,11 @@ export function DigitalTwinViewer({
     targetLook: new THREE.Vector3(0.05, 0.72, 0.15),
   });
   const onLoadedRef = React.useRef(onLoaded);
+
+  React.useEffect(() => {
+    isDarkRef.current = isDark;
+    applyStudioThemeToRefs(themeRefs.current, isDark);
+  }, [isDark]);
 
   React.useEffect(() => {
     stateRef.current = state;
@@ -306,8 +417,27 @@ export function DigitalTwinViewer({
     const emissiveMaterials: {
       mat: THREE.MeshStandardMaterial;
       baseIntensity: number;
+      baseColor: THREE.Color;
+      baseEmissive: THREE.Color;
       nodeName: string;
     }[] = [];
+
+    themeRefs.current = {
+      scene,
+      floorMat,
+      outerRingMat,
+      innerRingMat,
+      grid,
+      hemiLight,
+      keyLight,
+      rimLight,
+      fillLight,
+      scanMat,
+      scanCurtainMat,
+      renderer,
+      emissiveMaterials,
+    };
+    applyStudioThemeToRefs(themeRefs.current, isDarkRef.current);
 
     const loader = new GLTFLoader();
     loader.load(
@@ -352,6 +482,8 @@ export function DigitalTwinViewer({
                   emissiveMaterials.push({
                     mat: cloned,
                     baseIntensity: Math.max(cloned.emissiveIntensity || 1, 1.0),
+                    baseColor: cloned.color.clone(),
+                    baseEmissive: cloned.emissive.clone(),
                     nodeName,
                   });
                   mesh.material = cloned;
@@ -362,6 +494,7 @@ export function DigitalTwinViewer({
         });
 
         scene.add(root);
+        applyStudioThemeToRefs(themeRefs.current, isDarkRef.current);
         setLoadProgress(100);
         setIsLoaded(true);
         onLoadedRef.current?.();
@@ -473,8 +606,9 @@ export function DigitalTwinViewer({
         const z = -2.65 + Math.sin(cycle * Math.PI) * 5.2;
         scanGroup.position.z = z;
         const edgeFade = Math.sin(cycle * Math.PI);
-        scanMat.opacity = 0.22 + edgeFade * 0.52;
-        scanCurtainMat.opacity = 0.02 + edgeFade * 0.065;
+        const darkMode = isDarkRef.current;
+        scanMat.opacity = darkMode ? 0.22 + edgeFade * 0.52 : 0.16 + edgeFade * 0.38;
+        scanCurtainMat.opacity = darkMode ? 0.02 + edgeFade * 0.065 : 0.015 + edgeFade * 0.045;
       }
 
       // Subtle turntable ring rotation
@@ -489,6 +623,7 @@ export function DigitalTwinViewer({
 
     return () => {
       disposed = true;
+      themeRefs.current = null;
       window.cancelAnimationFrame(frameId);
       timer.dispose();
       resizeObserver.disconnect();
@@ -514,7 +649,7 @@ export function DigitalTwinViewer({
   return (
     <div
       className={cn(
-        'relative overflow-hidden bg-[#090d14] select-none',
+        'relative overflow-hidden bg-[#edf1f7] dark:bg-[#090d14] select-none',
         variant === 'full' ? 'h-[500px] sm:h-[580px] lg:h-[660px]' : 'h-[380px] sm:h-[440px] lg:h-[480px]',
         className,
       )}
@@ -570,7 +705,7 @@ export function DigitalTwinViewer({
 
       {/* Subtle corner vignette for studio polish */}
       <div
-        className="pointer-events-none absolute inset-0 shadow-[inset_0_0_80px_rgba(0,0,0,0.55)]"
+        className="pointer-events-none absolute inset-0 shadow-[inset_0_0_64px_rgba(15,23,42,0.08)] dark:shadow-[inset_0_0_80px_rgba(0,0,0,0.55)]"
         aria-hidden="true"
       />
     </div>

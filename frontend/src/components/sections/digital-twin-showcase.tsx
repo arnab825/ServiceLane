@@ -30,15 +30,15 @@ const DigitalTwinViewer = dynamic(
   {
     ssr: false,
     loading: () => (
-      <div className="relative flex h-[380px] items-center justify-center overflow-hidden bg-[#090d14] sm:h-[440px] lg:h-[480px]">
+      <div className="relative flex h-[380px] items-center justify-center overflow-hidden bg-[#edf1f7] dark:bg-[#090d14] sm:h-[440px] lg:h-[480px]">
         <Image
           src="/images/vehicle-digital-twin-render.png"
           alt="Vehicle Digital Twin Blender render"
           fill
           sizes="(max-width: 1024px) 100vw, 60vw"
-          className="object-cover opacity-75"
+          className="object-cover opacity-80"
         />
-        <div className="relative z-10 rounded-full border border-cyan-400/30 bg-[#0b111b]/80 px-3.5 py-1.5 font-mono text-[11px] uppercase tracking-[0.14em] text-cyan-300 backdrop-blur-md">
+        <div className="relative z-10 rounded-full border border-accent/30 bg-surface/85 px-3.5 py-1.5 font-mono text-[11px] uppercase tracking-[0.14em] text-accent backdrop-blur-md">
           Initializing 3D Viewport
         </div>
       </div>
@@ -174,7 +174,7 @@ export function DigitalTwinShowcase() {
             transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
             className="lg:col-span-7"
           >
-            <div className="overflow-hidden rounded-2xl border border-white/15 bg-[#0b1018] shadow-[0_30px_80px_-20px_rgba(0,0,0,0.8)]">
+            <div className="overflow-hidden rounded-2xl border border-border bg-surface shadow-[var(--shadow-card)] dark:border-white/15 dark:bg-[#0b1018] dark:shadow-[0_30px_80px_-20px_rgba(0,0,0,0.8)]">
               <DigitalTwinViewer
                 activeZone={activeZone}
                 state={viewerState}
@@ -183,8 +183,8 @@ export function DigitalTwinShowcase() {
               />
 
               {/* Compact Interactive Bar */}
-              <div className="flex flex-wrap items-center justify-between gap-2 border-t border-white/10 bg-[#0b111b]/95 px-4 py-3 text-xs">
-                <span className="font-mono text-[11px] text-slate-400">
+              <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border bg-surface/95 px-4 py-3 text-xs">
+                <span className="font-mono text-[11px] text-foreground-muted">
                   Drag to orbit · Scroll to zoom
                 </span>
                 <div className="flex flex-wrap items-center gap-1.5">
@@ -194,8 +194,8 @@ export function DigitalTwinShowcase() {
                     className={cn(
                       'inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1 text-[11px] font-medium transition-colors',
                       viewerState.showWireframe
-                        ? 'border-cyan-400/40 bg-cyan-400/15 text-cyan-200'
-                        : 'border-white/10 bg-white/5 text-slate-400 hover:text-white',
+                        ? 'border-accent/40 bg-accent-subtle text-accent'
+                        : 'border-border bg-background text-foreground-secondary hover:border-border-strong hover:text-foreground',
                     )}
                   >
                     <Layers className="h-3.5 w-3.5" />
@@ -207,8 +207,8 @@ export function DigitalTwinShowcase() {
                     className={cn(
                       'inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1 text-[11px] font-medium transition-colors',
                       viewerState.showScanWave
-                        ? 'border-cyan-400/40 bg-cyan-400/15 text-cyan-200'
-                        : 'border-white/10 bg-white/5 text-slate-400 hover:text-white',
+                        ? 'border-accent/40 bg-accent-subtle text-accent'
+                        : 'border-border bg-background text-foreground-secondary hover:border-border-strong hover:text-foreground',
                     )}
                   >
                     <ScanLine className="h-3.5 w-3.5" />
@@ -220,8 +220,8 @@ export function DigitalTwinShowcase() {
                     className={cn(
                       'inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1 text-[11px] font-medium transition-colors',
                       viewerState.exploded
-                        ? 'border-cyan-400/40 bg-cyan-400/15 text-cyan-200'
-                        : 'border-white/10 bg-white/5 text-slate-400 hover:text-white',
+                        ? 'border-accent/40 bg-accent-subtle text-accent'
+                        : 'border-border bg-background text-foreground-secondary hover:border-border-strong hover:text-foreground',
                     )}
                   >
                     <Box className="h-3.5 w-3.5" />
@@ -233,8 +233,8 @@ export function DigitalTwinShowcase() {
                     className={cn(
                       'inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1 text-[11px] font-medium transition-colors',
                       viewerState.autoRotate
-                        ? 'border-cyan-400/40 bg-cyan-400/15 text-cyan-200'
-                        : 'border-white/10 bg-white/5 text-slate-400 hover:text-white',
+                        ? 'border-accent/40 bg-accent-subtle text-accent'
+                        : 'border-border bg-background text-foreground-secondary hover:border-border-strong hover:text-foreground',
                     )}
                   >
                     <Orbit className="h-3.5 w-3.5" />
